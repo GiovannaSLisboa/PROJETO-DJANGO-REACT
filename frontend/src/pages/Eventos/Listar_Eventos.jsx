@@ -39,9 +39,15 @@ export default function Listar_Eventos() {
   };
 
   return (
-    <div>
-      <h1 className="mb-4 text-center text-primary">Próximos Eventos</h1>
-      <hr />
+     <div>
+    <div className="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h1 className="page-title">Próximos Eventos</h1>
+        <p className="page-subtitle">
+          Encontre o melhor evento para hoje, amanhã ou quando quiser.
+        </p>
+      </div>
+    </div>
 
       {/* FORMULÁRIO DE BUSCA */}
       <form className="mb-4 d-flex justify-content-center" onSubmit={handleSearch}>

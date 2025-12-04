@@ -1,25 +1,49 @@
-import { Outlet, Link } from "react-router-dom";
+// frontend/src/layouts/Layout_Admin.jsx
+import { Outlet, Link, useNavigate } from "react-router-dom";
+import "../styles/theme.css";
 
 export default function AdminLayout() {
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    // se você estiver guardando algo no localStorage, limpe aqui
+    localStorage.removeItem("userType");
+    localStorage.removeItem("token"); // se existir
+
+    navigate("/login"); // volta para a tela de login
+  }
+
   return (
-    <div style={{ display: "flex" }}>
-      <aside style={{
-        width: "220px",
-        background: "#222",
-        color: "#fff",
-        height: "100vh",
-        padding: "20px"
-      }}>
-        <h3>Admin</h3>
-        <nav style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "20px" }}>
-          <Link to="/admin" style={{ color: "#fff" }}>Dashboard</Link>
-          <Link to="/admin/eventos" style={{ color: "#fff" }}>Gerenciar Eventos</Link>
-          <Link to="/admin/ingressos" style={{ color: "#fff" }}>Gerenciar Ingressos</Link>
-          <Link to="/admin/compras" style={{ color: "#fff" }}>Gerenciar Compras</Link>
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <h3>TICKET ONE • ADMIN</h3>
+
+        <nav className="admin-nav">
+          <Link to="/admin" className="admin-link">
+            Dashboard
+          </Link>
+          <Link to="/admin/eventos" className="admin-link">
+            Gerenciar Eventos
+          </Link>
+          <Link to="/admin/ingressos" className="admin-link">
+            Gerenciar Ingressos
+          </Link>
+          <Link to="/admin/compras" className="admin-link">
+            Gerenciar Compras
+          </Link>
+
+          {/* BOTÃO DE LOGOFF */}
+          <button
+            type="button"
+            className="admin-link admin-link-logout"
+            onClick={handleLogout}
+          >
+            Sair / Logoff
+          </button>
         </nav>
       </aside>
 
-      <main style={{ padding: "20px", flexGrow: 1 }}>
+      <main className="admin-main">
         <Outlet />
       </main>
     </div>

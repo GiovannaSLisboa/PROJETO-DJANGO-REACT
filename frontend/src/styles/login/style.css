@@ -1,10 +1,465 @@
-body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0b1020;color:#e6e6e6}
-.login-wrapper{min-height:100vh;display:grid;place-items:center;padding:24px}
-.login-card{width:100%;max-width:380px;background:#141a33;border:1px solid #2a3566;border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-.login-title{margin:0 0 18px;font-size:22px}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field input{border:1px solid #2a3566;background:#0f1430;color:#e6e6e6;border-radius:10px;padding:10px 12px;outline:none}
-.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
-.btn-primary{background:#4f46e5;color:white;font-weight:600}
-.alert{background:#39202d;border:1px solid #b91c1c;color:#ffb4c4;border-radius:8px;padding:10px 12px;margin-bottom:10px}
-small.error{color:#ff8ca0}
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;600&display=swap");
+
+/* ==== OVERLAY DE TELA CHEIA (LOGIN E CADASTRO) ==== */
+.login-page {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #050505;
+  padding: 16px;
+  overflow: auto;
+}
+
+.login-page * {
+  box-sizing: border-box;
+  font-family: "Quicksand", sans-serif;
+}
+
+/* =================================================================== */
+/* ====================== LAYOUT DO LOGIN ============================ */
+/* =================================================================== */
+
+.login-wrapper {
+  width: min(1200px, 95vw);
+  height: min(720px, 90vh);
+  background: #050505;
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.85);
+}
+
+/* Painéis esquerdo / direito */
+.login-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-panel-left {
+  background: #111;
+}
+
+.login-panel-right {
+  background: radial-gradient(
+    circle at 20% 0%,
+    #ffffff 0,
+    #f5f5ff 40%,
+    #18181b 130%
+  );
+  color: #0f172a;
+  padding: 32px 42px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Conteúdo do lado direito */
+.login-right-content {
+  max-width: 320px;
+}
+
+.login-right-content h2 {
+  font-size: 1.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.login-right-content p {
+  font-size: 0.95rem;
+  color: #4b5563;
+  line-height: 1.5;
+  margin-bottom: 1.75rem;
+}
+
+/* Botão (login e cadastro usam a mesma classe) */
+.signup-cta {
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 600;
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  color: #111827;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(255, 53, 122, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.signup-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 18px 44px rgba(255, 53, 122, 0.6);
+}
+
+/* ==== RING + BOX DE LOGIN (MANTENDO ANIMAÇÃO) ==== */
+.ring {
+  position: relative;
+  width: 520px;
+  height: 520px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ring i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  transition: 0.5s;
+}
+
+.ring i:nth-child(1) {
+  border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+  animation: animate 6s linear infinite;
+}
+
+.ring i:nth-child(2) {
+  border-radius: 41% 44% 56% 59% / 38% 62% 63% 37%;
+  animation: animate 4s linear infinite;
+}
+
+.ring i:nth-child(3) {
+  border-radius: 41% 44% 56% 59% / 38% 62% 63% 37%;
+  animation: animate2 10s linear infinite;
+}
+
+.ring:hover i {
+  border: 6px solid var(--clr);
+  filter: drop-shadow(0 0 20px var(--clr));
+}
+
+@keyframes animate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes animate2 {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Box de login dentro do ring */
+.login-box {
+  position: absolute;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.login-box h2 {
+  font-size: 2.1em;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.login-box .inputBx {
+  width: 100%;
+}
+
+.login-box .inputBx input {
+  width: 100%;
+  padding: 14px 24px;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 40px;
+  font-size: 1.05em;
+  color: #fff;
+  outline: none;
+}
+
+.login-box .inputBx input[type="submit"] {
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #111827;
+  box-shadow: 0 12px 30px rgba(255, 53, 122, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.login-box .inputBx input[type="submit"]:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 40px rgba(255, 53, 122, 0.6);
+}
+
+.login-box .inputBx input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.login-box .links {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 0 4px;
+}
+
+.login-box .links a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.login-error {
+  color: #ff6b81;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: -6px;
+}
+
+/* Marca "Ticket one" */
+.login-brand {
+  font-size: 3.2rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0f172a;
+  margin-bottom: 40px;
+}
+
+.login-brand span {
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Na tela de cadastro, o "TICKET" fica branco, "one" continua com gradiente */
+.signup-left .login-brand {
+  color: #ffffff;
+}
+
+
+/* ==== Responsivo LOGIN ==== */
+@media (max-width: 900px) {
+  .login-wrapper {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .login-panel-right {
+    padding: 32px 24px 40px;
+    text-align: center;
+  }
+
+  .login-right-content {
+    max-width: 320px;
+    margin: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .ring {
+    width: 320px;
+    height: 320px;
+  }
+
+  .login-box {
+    width: 260px;
+  }
+}
+
+/* =================================================================== */
+/* ====================== LAYOUT DO CADASTRO ========================= */
+/* =================================================================== */
+
+.signup-wrapper {
+  width: min(1100px, 95vw);
+  height: min(640px, 90vh);
+  background: #050505;
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.85);
+}
+
+/* Lado esquerdo – marca + benefícios */
+.signup-left {
+  background: #111;
+  color: #f9fafb;
+  padding: 40px 42px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.signup-left h2 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.signup-subtitle {
+  font-size: 0.95rem;
+  color: #d4d4d8;
+  margin-bottom: 1.5rem;
+  max-width: 360px;
+}
+
+.signup-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 360px;
+  font-size: 0.9rem;
+  color: #e5e5e5;
+}
+
+.signup-benefits li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.signup-benefits li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(45deg, #ff357a, #fff172);
+}
+
+/* Lado direito – formulário */
+.signup-right {
+  background: radial-gradient(
+    circle at 20% 0%,
+    #ffffff 0,
+    #f5f5ff 40%,
+    #18181b 130%
+  );
+  padding: 40px 42px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signup-form {
+  width: 100%;
+  max-width: 460px;              /* ↑ mais comprido na horizontal */
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 24px;
+  padding: 28px 26px 30px;       /* altura normal, sem engordar */
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.6);
+  color: #f9fafb;
+}
+
+
+/* Wrapper do lado direito (form + botão "Fazer login") */
+.signup-right-content {
+    width: 360px;              
+}
+
+/* Botão "Fazer login" abaixo do card */
+.signup-login-back {
+  padding: 10px 44px;            /* ↓ um pouco menos alto, ↑ bem mais comprido */
+  border-radius: 999px;
+  border: none;
+  font-weight: 600;
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  color: #111827;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(255, 53, 122, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  margin-top: 18px;
+}
+
+.signup-login-back:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 18px 44px rgba(255, 53, 122, 0.6);
+}
+
+.signup-form h3 {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+/* Campos */
+.signup-inputBx {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 0.9rem;
+}
+
+.signup-inputBx label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #cbd5f5;
+}
+
+.signup-inputBx input {
+  width: 100%;
+  padding: 0px 24px;            /* ↓ menos alto, ↑ um pouco mais comprido */
+  border-radius: 999px;
+  border: 1px solid #4b5563;
+  background: rgba(2, 6, 23, 0.9);
+  color: #f9fafb;
+  outline: none;
+  font-size: 1rem;
+  height: 52px; 
+}
+
+.signup-inputBx input:focus {
+  border-color: #f97316;
+}
+
+/* Mensagens de erro/sucesso */
+.signup-error {
+  font-size: 0.8rem;
+  color: #fb7185;
+}
+
+.signup-message {
+    min-height: 22px;          /* altura mínima */
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #22c55e;
+}
+
+/* Ações do formulário */
+.signup-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==== Responsivo CADASTRO ==== */
+@media (max-width: 900px) {
+  .signup-wrapper {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .signup-left {
+    padding-bottom: 24px;
+  }
+
+  .signup-right {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .signup-form {
+    padding: 22px 18px 24px;
+  }
+}

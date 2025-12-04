@@ -1,3 +1,4 @@
+// frontend/src/pages/admin/Card_Compras.jsx
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,8 +19,8 @@ export default function Card_Compras() {
   return (
     <div className="card shadow h-100">
       <div className="card-body">
-
-        <button className="btn btn-outline-primary w-100 mb-3"
+        <button
+          className="btn btn-outline-primary w-100 mb-3"
           onClick={() => navigate("/admin/compras")}
         >
           📂 Abrir página completa
@@ -51,7 +52,6 @@ export function Card_Compras_Pagina() {
   return (
     <div className="container py-4">
       <h2 className="mb-3">Histórico de Compras</h2>
-
       <Card_Compras />
     </div>
   );

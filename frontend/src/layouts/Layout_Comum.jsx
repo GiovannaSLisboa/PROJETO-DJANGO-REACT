@@ -1,13 +1,28 @@
-import { Outlet, Link } from "react-router-dom";
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
+// frontend/src/layouts/Layout_Comum.jsx
+import { Outlet, Link, useNavigate } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import "../styles/theme.css";
 
 export default function Layout() {
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    // Limpa qualquer coisa que você estiver usando pra identificar login
+    localStorage.removeItem("userType");
+    localStorage.removeItem("token"); // se tiver
+
+    // Volta para a página de login
+    navigate("/login");
+  }
+
   return (
     <>
       <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div className="container">
-          <Link className="navbar-brand" to="/">Meus Eventos</Link>
+          <Link className="navbar-brand" to="/">
+            Meus Eventos
+          </Link>
 
           <button
             className="navbar-toggler"
@@ -20,15 +35,15 @@ export default function Layout() {
 
           <div className="collapse navbar-collapse" id="navbarNav">
             <ul className="navbar-nav ms-auto">
-
-              <li className="nav-item">
-                <a className="nav-link" href="/admin/">Admin</a>
+              <li className="nav-item ms-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-light"
+                  onClick={handleLogout}
+                >
+                  Sair / Logoff
+                </button>
               </li>
-
-              <li className="nav-item">
-                <Link className="nav-link active" to="/login">Login</Link>
-              </li>
-
             </ul>
           </div>
         </div>
@@ -46,25 +61,3 @@ export default function Layout() {
     </>
   );
 }
-
-/* import { Outlet, Link } from "react-router-dom";
-
-export default function MainLayout() {
-  return (
-    <div>
-      <header style={{ padding: "15px", background: "#eee" }}>
-        <nav style={{ display: "flex", gap: "20px" }}>
-          <Link to="/">Home</Link>
-          <Link to="/eventos">Eventos</Link>
-          <Link to="/login">Login</Link>
-          <Link to="/cadastro">Cadastro</Link>
-        </nav>
-      </header>
-
-      <main style={{ padding: "20px" }}>
-        <Outlet />
-      </main>
-    </div>
-  );
-}
-*/

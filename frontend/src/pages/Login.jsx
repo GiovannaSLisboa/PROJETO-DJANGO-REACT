@@ -1,81 +1,109 @@
+// frontend/src/pages/Login.jsx
 import { useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../styles/login/style.css";
 
 export default function Login() {
-  const navigate = useNavigate();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [erro, setErro] = useState("");
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  const navigate = useNavigate();
 
-    fetch("http://127.0.0.1:8000/api/login/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password })
-    })
-      .then(res => {
-        if (res.status === 200) return res.json();
-        throw new Error("Credenciais inválidas");
-      })
-      .then(data => {
-        localStorage.setItem("token", data.token);
-        navigate("/admin");
-      })
-      .catch(err => {
-        setErrorMsg(err.message);
-      });
+ async function handleSubmit(e) {
+  e.preventDefault();
+  setErro("");
+
+  try {
+    const response = await axios.post("http://127.0.0.1:8000/api/login/", {
+      username,
+      password,
+    });
+
+    console.log("Login OK:", response.data);
+
+    // 👇 se for admin, vai para layout/admin; senão, vai para lista de eventos
+    if (response.data.is_admin) {
+      navigate("/admin");
+    } else {
+      navigate("/eventos");
+    }
+  } catch (err) {
+    console.error(err);
+
+    if (err.response?.data?.detail) {
+      setErro(err.response.data.detail);
+    } else {
+      setErro("Erro ao fazer login. Tente novamente.");
+    }
   }
+}
 
   return (
-    <div id="container">
-      <div className="banner">
+    <div className="login-page">
+      <div className="login-wrapper">
+        {/* LADO ESQUERDO: login + animação */}
+        <div className="login-panel login-panel-left">
+          <div className="ring">
+            <i style={{ "--clr": "#00ff0a" }}></i>
+            <i style={{ "--clr": "#ff0057" }}></i>
+            <i style={{ "--clr": "#fffd44" }}></i>
 
-        {/* Removemos totalmente a imagem */}
-        <div className="footer">
-          <h1 style={{ color: "#fafafa" }}>Bem-vindo(a) à Ticket One</h1>
+            <form className="login-box" onSubmit={handleSubmit}>
+              <h2>Login</h2>
+
+              <div className="inputBx">
+                <input
+                  type="text"
+                  placeholder="Usuário"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="inputBx">
+                <input
+                  type="password"
+                  placeholder="Senha"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              {erro && <div className="login-error">{erro}</div>}
+
+              <div className="inputBx">
+                <input type="submit" value="Entrar" />
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
 
-      <div className="box-login">
-        <center><h1>Olá!</h1></center>
-        <h2>Seja Bem Vindo !!!</h2>
+        {/* LADO DIREITO: marca + CTA */}
+        <div className="login-panel login-panel-right">
+          <div className="login-brand">
+            Ticket <span>one</span>
+          </div>
 
-        <form className="box" onSubmit={handleSubmit}>
-          <h2>Faça o seu login agora</h2>
+          <div className="login-right-content">
+            <h2>Não tem uma conta?</h2>
+            <p>
+              Crie sua conta para acompanhar seus eventos favoritos, guardar seus
+              ingressos e gerenciar suas compras com segurança.
+            </p>
 
-          <input
-            type="text"
-            placeholder="Email"
-            value={username}
-            onChange={e => setUsername(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <input
-            type="password"
-            placeholder="Senha"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-          />
-
-          {errorMsg && (
-            <div style={{ color: "#b00020", margin: "8px 0" }}>
-              {errorMsg}
-            </div>
-          )}
-
-          <button type="submit">Login</button>
-
-          <a href="#"><p>Criar uma conta</p></a>
-
-          {/* Removemos os ícones sociais */}
-        </form>
+            <button
+              type="button"
+              className="signup-cta"
+              onClick={() => navigate("/cadastro")}
+            >
+              Começar agora
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
