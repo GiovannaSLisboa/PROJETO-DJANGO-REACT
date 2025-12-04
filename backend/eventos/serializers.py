@@ -3,8 +3,23 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 
-from .models import Evento, Ingresso
+from .models import Evento, Ingresso, Local, Categoria, Compra
 
+class CompraSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Compra
+        fields = "__all__"
+        read_only_fields = ["usuario", "valor_total", "data_compra", "status"]
+
+class CategoriaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Categoria
+        fields = "__all__"
+
+class LocalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Local
+        fields = "__all__"
 
 class EventoSerializer(serializers.ModelSerializer):
     local_nome = serializers.CharField(source="local.nome", read_only=True)

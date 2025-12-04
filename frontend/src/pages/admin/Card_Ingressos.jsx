@@ -51,6 +51,31 @@ export default function Card_Ingressos({ evento }) {
 
     if (res.ok) carregarIngressos();
   }
+  
+  async function criarIngresso(e) {
+  e.preventDefault();
+
+  const res = await fetch(
+    `http://localhost:8000/api/eventos/${evento.id}/add_ingresso/`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(novo),
+    }
+  );
+
+  const data = await res.json().catch(() => ({}));
+  console.log("Resposta criar ingresso:", res.status, data);
+
+  if (res.ok) {
+    setNovo({ tipo: "inteira", preco: "", quantidade_disponivel: "" });
+    carregarIngressos();
+  } else {
+    alert(
+      "Erro ao criar ingresso:\n" + JSON.stringify(data, null, 2)
+    );
+  }
+}
 
   return (
     <div className="card shadow h-100">
@@ -135,10 +160,38 @@ export default function Card_Ingressos({ evento }) {
 
 /* PÁGINA INTERNA */
 export function Card_Ingressos_Pagina() {
+  const [eventos, setEventos] = useState([]);
+  const [eventoSelecionado, setEventoSelecionado] = useState(null);
+
+  useEffect(() => {
+    fetch("http://localhost:8000/api/eventos/")
+      .then((res) => res.json())
+      .then((data) => setEventos(data));
+  }, []);
+
   return (
     <div className="container py-4">
       <h2 className="mb-3">Gerenciar Ingressos</h2>
-      <Card_Ingressos />
+
+      <select
+        className="form-control mb-3"
+        value={eventoSelecionado?.id || ""}
+        onChange={(e) => {
+          const ev = eventos.find(
+            (x) => x.id === Number(e.target.value)
+          );
+          setEventoSelecionado(ev || null);
+        }}
+      >
+        <option value="">Selecione um evento</option>
+        {eventos.map((ev) => (
+          <option key={ev.id} value={ev.id}>
+            {ev.titulo}
+          </option>
+        ))}
+      </select>
+
+      <Card_Ingressos evento={eventoSelecionado} />
     </div>
   );
 }

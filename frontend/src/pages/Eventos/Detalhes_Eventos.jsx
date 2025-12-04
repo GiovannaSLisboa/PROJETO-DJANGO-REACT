@@ -8,7 +8,35 @@ export default function Detalhes_Eventos() {
   const [evento, setEvento] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [ingressos, setIngressos] = useState([]);
 
+async function comprar(ingressoId) {
+  try {
+    const resposta = await fetch("http://localhost:8000/api/compras/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ingresso: ingressoId, quantidade: 1 }),
+      credentials: "include",
+    });
+
+    console.log("STATUS compras:", resposta.status);
+
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}));
+      console.error("Erro compras:", erro);
+      alert("Erro ao realizar compra:\n" + JSON.stringify(erro, null, 2));
+      return;
+    }
+
+    alert("Compra realizada com sucesso!");
+    setShowModal(false);
+  } catch (e) {
+    console.error("Erro de rede compras:", e);
+    alert("Erro de rede ao tentar comprar.");
+  }
+}
+  
   useEffect(() => {
     setLoading(true);
 
@@ -20,7 +48,10 @@ export default function Detalhes_Eventos() {
       .then(data => {
         setEvento(data);
         setErro(null);
+        return fetch(`${API_URL}${id}/ingressos/`);
       })
+      .then((res) => res.json())
+      .then((data) => setIngressos(data))
       .catch(err => {
         console.error(err);
         setErro("Não foi possível carregar os detalhes do evento.");
@@ -45,7 +76,7 @@ export default function Detalhes_Eventos() {
     );
 
   const imagemUrl = evento.imagem
-    ? `http://localhost:8000${evento.imagem}`
+    ? evento.imagem
     : null;
 
   return (
@@ -77,6 +108,7 @@ export default function Detalhes_Eventos() {
                 className="btn btn-primary btn-lg w-100 mt-3"
                 data-bs-toggle="modal"
                 data-bs-target="#modalCompra"
+                onClick={()=>setShowModal(true)}
               >
                 Comprar Ingressos
               </button>
@@ -117,15 +149,26 @@ export default function Detalhes_Eventos() {
       </div>
 
       {/* MODAL DE COMPRA */}
-      <div className="modal fade" id="modalCompra" tabIndex="-1">
-        <div className="modal-dialog">
+      {showModal && (
+      <div
+        className="modal fade show"
+        style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+        onClick={() => setShowModal(false)}
+      >
+        <div
+          className="modal-dialog"
+          onClick={(e) => e.stopPropagation()} // impede fechar ao clicar dentro
+        >
           <div className="modal-content">
-
             <div className="modal-header">
               <h5 className="modal-title">
                 Comprar Ingressos para {evento.titulo}
               </h5>
-              <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setShowModal(false)}
+              ></button>
             </div>
 
             <div className="modal-body">
@@ -133,8 +176,8 @@ export default function Detalhes_Eventos() {
                 Selecione o tipo e quantidade.
               </p>
 
-              {evento.ingressos?.length ? (
-                evento.ingressos.map(ing => (
+              {ingressos?.length ? (
+                ingressos.map((ing) => (
                   <div key={ing.id} className="p-3 mb-2 border rounded">
                     <div className="d-flex justify-content-between align-items-center">
                       <div>
@@ -145,7 +188,10 @@ export default function Detalhes_Eventos() {
                       </div>
 
                       {ing.quantidade_disponivel > 0 ? (
-                        <button className="btn btn-success btn-sm">
+                        <button
+                          className="btn btn-success btn-sm"
+                          onClick={() => comprar(ing.id)}
+                        >
                           Comprar
                         </button>
                       ) : (
@@ -164,10 +210,11 @@ export default function Detalhes_Eventos() {
                 </p>
               )}
             </div>
-
           </div>
         </div>
       </div>
+    )}
+
     </>
   );
 }

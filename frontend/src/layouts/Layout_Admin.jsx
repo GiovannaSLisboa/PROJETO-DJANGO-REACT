@@ -31,6 +31,12 @@ export default function AdminLayout() {
           <Link to="/admin/compras" className="admin-link">
             Gerenciar Compras
           </Link>
+          <Link to="/admin/locais" className="admin-link">
+            Gerenciar Locais
+          </Link>
+          <Link to="/admin/categorias" className="admin-link">
+            Gerenciar Categorias
+          </Link>
 
           {/* BOTÃO DE LOGOFF */}
           <button

@@ -37,6 +37,13 @@ export default function Listar_Eventos() {
     e.preventDefault();
     carregarEventos(query);
   };
+  useEffect(() => {
+  carregarEventos();
+}, []);
+
+useEffect(() => {
+  console.log(eventos);
+}, [eventos]);
 
   return (
      <div>
@@ -82,7 +89,7 @@ export default function Listar_Eventos() {
               {/* IMAGEM */}
               {evento.imagem ? (
                 <img
-                  src={`http://localhost:8000${evento.imagem}`}
+                  src={evento.imagem}
                   className="card-img-top"
                   alt={evento.titulo}
                   style={{ height: "220px", objectFit: "cover" }}
